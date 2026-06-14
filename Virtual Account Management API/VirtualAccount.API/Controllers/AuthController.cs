@@ -20,14 +20,21 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         public async Task<IActionResult> Register([FromBody] UserRequestModel request)
         {
             var result = await authService.Register(request);
-            return Success(result, "User registered successfully");
+            return Response(result.Data, result.Message);
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] UserRequestModel request)
         {
            var result = await authService.Login(request);
-            return Success(result, "Login successful");
+            return Response(result.Data, result.Message);
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestModel request)
+        {
+            var result = await authService.RefreshToken(request);
+            return Response(result.Data, result.Message);
         }
 
 

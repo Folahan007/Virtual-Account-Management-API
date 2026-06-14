@@ -23,12 +23,12 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             this.configuration = configuration;
         }
 
-        public async Task<object> Register(UserRequestModel request) //Use the controller to return the appropriate response type
+        public async Task<ApiResponse<string>> Register(UserRequestModel request) //Use the controller to return the appropriate response type
         {
             var existingUser = await context.Users.AnyAsync(u => u.Username == request.Username);
             if (existingUser)
             {
-                throw new Exception("Username already exists");
+                ApiResponse<string>.Failure("Username already exists");
             }
 
             var newUser = new User();
@@ -42,28 +42,23 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             context.Users.Add(newUser);
             context.SaveChanges();
           
-            return new ApiResponse<string>
-            {
-                Success = true,
-                Message = "User registered successfully",
-                Data = newUser.Username,
-            };
+            return ApiResponse<string>.Success(newUser.Username, "User registered successfully");
         }
             
-        public Task<TokenResponse> Login(UserRequestModel request)
+        public async Task<ApiResponse<TokenResponse>> Login(UserRequestModel request)
         {
             var user = context.Users.Include(x => x.Role).FirstOrDefault(x => x.Username == request.Username);
             if (user == null)
             {
-                throw new Exception("User not found");
+                return ApiResponse<TokenResponse>.Failure("User not found");
             }
 
             var passwordVerificationResult = new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password);
             if (passwordVerificationResult == PasswordVerificationResult.Failed)
             {
-                throw new Exception("Invalid Username or Password");
+                return ApiResponse<TokenResponse>.Failure("Invalid Username or Password");
             }
-             return CreateLoginResponse(user);
+             return ApiResponse<TokenResponse>.Success(await CreateLoginResponse(user), "Login successful");
         }
 
         public async Task<TokenResponse> CreateLoginResponse(User user)
@@ -119,6 +114,31 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             using var rng = RandomNumberGenerator.Create();
             rng.GetBytes(randomNumber);
             return Convert.ToBase64String(randomNumber);
+        }
+
+        public async Task<ApiResponse<User>> ValidateRefreshTokenAsync(RefreshTokenRequestModel request)
+        {
+            var user = context.Users.FirstOrDefault(x => x.Id == request.id && x.RefreshToken == request.RefreshToken);
+            if (user is null)
+            {
+               return  ApiResponse<User>.Failure("Validation failed");
+            }
+
+            if ( user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+            {
+                return ApiResponse<User>.Failure("Refresh Token has expired");
+            }
+
+            return ApiResponse<User>.Success(user, "Validation successful");
+        }
+        public async Task<ApiResponse<TokenResponse>> RefreshToken(RefreshTokenRequestModel request)
+        {
+            var validateToken = await ValidateRefreshTokenAsync(request);
+            if (!validateToken.IsSuccess)
+            {
+                return ApiResponse<TokenResponse>.Failure(validateToken.Message);
+            }
+            return ApiResponse<TokenResponse>.Success(await CreateLoginResponse(validateToken.Data), "Successful");
         }
     }
 }

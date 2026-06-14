@@ -2,8 +2,42 @@
 {
     public class ApiResponse<T>
     {
-        public bool Success { get; set; }
+        public bool IsSuccess { get; set; }
         public string Message { get; set; } = string.Empty;
-        public T Data { get; set; }
+        public T? Data { get; set; }
+
+        public static ApiResponse<T> Success(T data, string message = null)
+        {
+            return new ApiResponse<T>
+            {
+                IsSuccess = true,
+                Message = message ?? "Successful",
+                Data = data
+
+            };
+        }
+
+        public static ApiResponse<T> Failure(string message = null)
+        {
+            return new ApiResponse<T>
+            {
+                IsSuccess = false,
+                Message = message ?? "Failed",
+            };
+        }
+
+        public static ApiResponse<T> Info(string message = null)
+        {
+            return new ApiResponse<T>
+            {
+                IsSuccess = true,
+                Message = message,
+            };
+        }
+
+
     }
+
 }
+
+

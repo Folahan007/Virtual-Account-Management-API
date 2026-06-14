@@ -13,26 +13,25 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         {
             return Ok(new ApiResponse<T>
             {
-                Success = true,
+                IsSuccess = true,
                 Message = message,
                 Data = data
             });
         }
 
-        protected IActionResult Success(string message = "Success")
+        protected IActionResult Response<T>(T data, string message = null)
         {
-            return Ok(new ApiResponse<object>
+            return Ok(new ControllerResponseModel<T>
             {
-                Success = true,
                 Message = message,
-                Data = null
+                Data = data
             });
         }
         protected IActionResult Fail(string message)
         {
             return BadRequest(new ApiResponse<object>
             {
-                Success = false,
+                IsSuccess = false,
                 Message = message,
                 Data = null
             });
