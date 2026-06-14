@@ -41,15 +41,18 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 
             context.Users.Add(newUser);
             context.SaveChanges();
-            return new                 //Use the controller to return the appropriate response type
-            { 
-                ResponseMessage = "User successfully created"
+          
+            return new ApiResponse<string>
+            {
+                Success = true,
+                Message = "User registered successfully",
+                Data = newUser.Username,
             };
-            
         }
+            
         public Task<TokenResponse> Login(UserRequestModel request)
         {
-            var user = context.Users.FirstOrDefault(x => x.Username == request.Username);
+            var user = context.Users.Include(x => x.Role).FirstOrDefault(x => x.Username == request.Username);
             if (user == null)
             {
                 throw new Exception("User not found");
