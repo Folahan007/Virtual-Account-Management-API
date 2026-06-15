@@ -5,10 +5,10 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using Virtual_Account_Management_API.Infrastructure.Database;
+using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels;
+using Virtual_Account_Management_API.VirtualAccount.Application.Models.ResponseModels;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
 using Virtual_Account_Management_API.VirtualAccount.Domain.Entities;
-using Virtual_Account_Management_API.VirtualAccount.Domain.Models.RequestModels;
-using Virtual_Account_Management_API.VirtualAccount.Domain.Models.ResponseModels;
 
 namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Implementation
 {

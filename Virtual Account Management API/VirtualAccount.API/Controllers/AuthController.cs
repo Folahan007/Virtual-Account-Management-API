@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
-using Virtual_Account_Management_API.VirtualAccount.Domain.Models.RequestModels;
 
 namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
 {

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Folder Include="VirtualAccount.Application\DTOs\" />
+    <Folder Include="VirtualAccount.Domain\Enums\" />
   </ItemGroup>
 
 </Project>

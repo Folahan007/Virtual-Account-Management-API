@@ -1,4 +1,4 @@
-﻿namespace Virtual_Account_Management_API.VirtualAccount.Domain.Models.ResponseModels
+﻿namespace Virtual_Account_Management_API.VirtualAccount.Application.Models.ResponseModels
 {
     public class ApiResponse<T>
     {

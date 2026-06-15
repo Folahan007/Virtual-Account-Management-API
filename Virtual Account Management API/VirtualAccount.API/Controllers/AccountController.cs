@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Azure.Core;
+using Microsoft.AspNetCore.Mvc;
+using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
 using Virtual_Account_Management_API.VirtualAccount.Domain.Entities;
 
@@ -16,9 +18,9 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         }
 
         [HttpPost("virtual-account")]
-        public async Task<IActionResult> GetAccount()
+        public async Task<IActionResult> GetAccount(VirtualAccountRequestModel request)
         {
-            var result = await accountService.GetVirtualAccountDetails();
+            var result = await accountService.GetVirtualAccountDetails(request);
             return Ok(result);
         }
 

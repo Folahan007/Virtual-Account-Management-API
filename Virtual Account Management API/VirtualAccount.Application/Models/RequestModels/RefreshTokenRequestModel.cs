@@ -1,4 +1,4 @@
-﻿namespace Virtual_Account_Management_API.VirtualAccount.Domain.Models.RequestModels
+﻿namespace Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels
 {
     public class RefreshTokenRequestModel
     {

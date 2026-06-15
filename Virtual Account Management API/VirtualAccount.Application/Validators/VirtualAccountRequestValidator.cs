@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
-using Virtual_Account_Management_API.VirtualAccount.Domain.Models.RequestModels;
+using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels;
 
-namespace Virtual_Account_Management_API.VirtualAccount.Domain.Validators
+namespace Virtual_Account_Management_API.VirtualAccount.Application.Validators
 {
     public class VirtualAccountRequestValidator : AbstractValidator<VirtualAccountRequestModel>
     {
