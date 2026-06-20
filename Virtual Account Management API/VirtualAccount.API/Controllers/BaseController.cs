@@ -20,13 +20,25 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
             });
         }
 
-        protected IActionResult Response<T>(T data, string message = null)
+        protected IActionResult Response<T>(ApiResponse<T> response)
         {
-            return Ok(new ControllerResponseModel<T>
+            return response.StatusCode switch
             {
-                Message = message,
-                Data = data
-            });
+                StatusCodes.Status200OK => Ok(response),
+                StatusCodes.Status201Created => Created(string.Empty, response),
+                StatusCodes.Status204NoContent => NoContent(),
+
+                StatusCodes.Status400BadRequest => BadRequest(response),
+                StatusCodes.Status401Unauthorized => Unauthorized(response),
+                StatusCodes.Status403Forbidden => StatusCode(StatusCodes.Status403Forbidden, response),
+                StatusCodes.Status404NotFound => NotFound(response),
+                StatusCodes.Status409Conflict => Conflict(response),
+
+                StatusCodes.Status500InternalServerError =>
+                    StatusCode(StatusCodes.Status500InternalServerError, response),
+
+                _ => StatusCode(response.StatusCode, response)
+            };
         }
         protected IActionResult Fail(string message)
         {

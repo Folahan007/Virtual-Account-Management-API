@@ -50,13 +50,13 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             var user = context.Users.Include(x => x.Role).FirstOrDefault(x => x.Username == request.Username);
             if (user == null)
             {
-                return ApiResponse<TokenResponse>.Failure("User not found");
+                return ApiResponse<TokenResponse>.Failure("User not found", StatusCodes.Status404NotFound);
             }
 
             var passwordVerificationResult = new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, request.Password);
             if (passwordVerificationResult == PasswordVerificationResult.Failed)
             {
-                return ApiResponse<TokenResponse>.Failure("Invalid Username or Password");
+                return ApiResponse<TokenResponse>.Failure("Invalid Username or Password", StatusCodes.Status400BadRequest);
             }
              return ApiResponse<TokenResponse>.Success(await CreateLoginResponse(user), "Login successful");
         }

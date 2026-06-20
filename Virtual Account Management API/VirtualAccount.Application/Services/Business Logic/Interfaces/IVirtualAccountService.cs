@@ -6,7 +6,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 {
     public interface IVirtualAccountService
     {
-        Task<ApiResponse<VirtualAccountEntity>> GetVirtualAccountDetails(VirtualAccountRequestModel request);
+        Task<ApiResponse<VirtualAccountResponseModel>> GetVirtualAccountDetails(VirtualAccountRequestModel request);
         Task<object> UpdateVirtualAccount();
     }
 }

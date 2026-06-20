@@ -9,6 +9,8 @@ namespace Virtual_Account_Management_API.VirtualAccount.Domain.Entities
         public string BankCode { get; set; }
         public string Type { get; set; }
         public string EndPoint { get; set; }
+        
+        [ForeignKey(nameof(BankCode))]
         public virtual BankDetails BankDetails { get; set; }
     }
       

@@ -21,7 +21,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         public async Task<IActionResult> GetAccount(VirtualAccountRequestModel request)
         {
             var result = await accountService.GetVirtualAccountDetails(request);
-            return Ok(result);
+            return Response(result);
         }
 
         [HttpPost("accounts")]

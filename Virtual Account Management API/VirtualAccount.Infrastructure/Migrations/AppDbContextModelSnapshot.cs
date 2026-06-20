@@ -28,6 +28,10 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("BankName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CallbackClientId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -40,10 +44,6 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Secret")
                         .IsRequired()
@@ -64,9 +64,6 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
 
                     b.Property<string>("BankCode")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("BankDetailsBankCode")
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("EndPoint")
@@ -79,7 +76,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BankDetailsBankCode");
+                    b.HasIndex("BankCode");
 
                     b.ToTable("BankEndPoint");
                 });
@@ -148,26 +145,36 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<string>("Account")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
                     b.Property<string>("AccountName")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<string>("AccountNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("AccountType")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("BankCode")
+                        .IsRequired()
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)");
 
                     b.Property<string>("BankName")
+                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool?>("IsSuccessful")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsUsed")
                         .HasColumnType("bit");
 
                     b.Property<string>("MerchantId")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -175,7 +182,12 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("ResponseMessage")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<string>("TerminalId")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -191,7 +203,9 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                 {
                     b.HasOne("Virtual_Account_Management_API.VirtualAccount.Domain.Entities.BankDetails", "BankDetails")
                         .WithMany("BankEndPoints")
-                        .HasForeignKey("BankDetailsBankCode");
+                        .HasForeignKey("BankCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("BankDetails");
                 });

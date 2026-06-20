@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Virtual_Account_Management_API.Infrastructure.Database;
+using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Bank_Services;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Implementation;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
+using Virtual_Account_Management_API.VirtualAccount.Infrastructure.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,9 +42,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 //        .Build();
 //});
 
+builder.Services.AddInfrastructure();
+builder.Services.AddApplication();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddScoped<IAuthService, AuthService>();
 
 
 
