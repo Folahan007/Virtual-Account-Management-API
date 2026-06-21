@@ -186,6 +186,13 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<bool>("ShouldCreate")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Status")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("TerminalId")
                         .IsRequired()
                         .HasMaxLength(50)

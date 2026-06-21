@@ -13,5 +13,6 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Models.Respo
         public string ResponseCode { get; set; }
         public string ResponseMessage { get; set; }
         public string AccountType { get; set; }
+        public string AccountStatus { get; set; }
     }
 }

@@ -36,12 +36,20 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             }
 
             var response = await _httpClient.SendAsync(request);
+            //if (!response.IsSuccessStatusCode)
+            //{
+            //    return default;
+            //}
 
             var strResponse = await response.Content.ReadAsStringAsync();
+            if (string.IsNullOrWhiteSpace(strResponse))
+            {
+                return default;
+            }
 
            // response.EnsureSuccessStatusCode(); not needed really
 
-            var options = new JsonSerializerOptions
+           var options = new JsonSerializerOptions
             {
                 PropertyNameCaseInsensitive = true
             };

@@ -17,8 +17,10 @@ namespace Virtual_Account_Management_API.VirtualAccount.Domain.Entities
         [StringLength(100)] public string? ResponseCode { get; set; }
         [StringLength(255)] public string? ResponseMessage { get; set; }
         [StringLength(10)] public string? AccountType { get; set; }
+        [StringLength(50)] public string? Status { get; set; }
         public bool? IsSuccessful { get; set; }
         public bool IsUsed { get; set; }
+        public bool ShouldCreate { get; set; } = true;
 
         public VirtualAccountResponseModel VirtualAccountResponse()
         {
@@ -32,6 +34,24 @@ namespace Virtual_Account_Management_API.VirtualAccount.Domain.Entities
                 ResponseMessage = ResponseMessage,
                 MerchantId = MerchantId,
                 TerminalId = TerminalId,
+                AccountStatus = Status,
+                IsSuccessful = true,
+            };
+        }
+
+        public CreateVirtualAccountResponseModel CreateVirtualAccountResponse()
+        {
+            return new CreateVirtualAccountResponseModel
+            {
+                AccountName = AccountName,
+                BankCode = BankCode,
+                AccountNumber = AccountNumber,
+                ResponseCode = "00",
+                AccountType = AccountType,
+                ResponseMessage = ResponseMessage,
+                MerchantId = MerchantId,
+                TerminalId = TerminalId,
+                Status = Status,
                 IsSuccessful = true,
             };
         }
