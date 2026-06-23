@@ -1,11 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using System;
+using System.Reflection.Metadata;
 using Virtual_Account_Management_API.Infrastructure.Database;
 using Virtual_Account_Management_API.VirtualAccount.Application.DTOs.Spiderman;
 using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestModels;
 using Virtual_Account_Management_API.VirtualAccount.Application.Models.ResponseModels;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
+using Virtual_Account_Management_API.VirtualAccount.Application.Tools;
 using Virtual_Account_Management_API.VirtualAccount.Domain.Entities;
 
 namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Bank_Services
@@ -19,6 +21,21 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
         {
             this.context = context;
             this.httpClientService = httpClientService;
+        }
+
+        public async Task<string> Login(string baseUrl)
+        {
+            var payload = new
+            {
+                Username = "peterparker@twiwf.com",
+                Password = "Temp@1234"
+            };
+
+            var url = $"{baseUrl}/api/Auth/login";
+            var response = await httpClientService.SendAsync<Object, LoginResponseDto>(HttpMethod.Post, url, payload);
+
+            return response.data.Token ?? string.Empty;
+
         }
 
         public async Task<ApiResponse<VirtualAccountResponseModel>> GetVirtualAccountDetails(VirtualAccountRequestModel request)
@@ -40,12 +57,22 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                     }
 
                     var url = bank?.BankEndPoints.FirstOrDefault(x => x.Type == "BaseUrl")?.EndPoint;
+
                     if (string.IsNullOrWhiteSpace(url))
                     {
                         throw new InvalidOperationException("BaseUrl endpoint not configured.");
                     }
 
+                    var token = await Login(url);
+                    if (string.IsNullOrEmpty(token))
+                    {
+                        throw new InvalidOperationException("Authentication failed, no token returned");
+                    }
+                        
                     var getUrl = $"{url}/api/Account/get-virtual-account";
+
+                    var headers = new Dictionary<string, string>();
+                    headers["Authorization"] = $"{Constants.Bearer} {token}";
 
                     var payload = new
                     {
@@ -53,31 +80,30 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                         MerchantId = request.MerchantId,
                     };
 
-                    var response = await httpClientService.SendAsync<object, GetAccountResponseDto>(HttpMethod.Post, getUrl, payload);
+                    var response = await httpClientService.SendAsync<object, GetAccountResponseDto>(HttpMethod.Post, getUrl, payload, headers);
                     if (response == null || !response.IsSuccess)
                     {
                         if(virtualAccount.ShouldCreate)
                         {
                             var createResponse = await CreateVirtualAccount(url, bank,
-                                request.TerminalId, request.MerchantId, virtualAccount.AccountName, virtualAccount.AccountType, virtualAccount);
+                                request.TerminalId, request.MerchantId, virtualAccount.AccountName, virtualAccount.AccountType, virtualAccount, headers);
                             if (createResponse == null)
                                 return ApiResponse<VirtualAccountResponseModel>.Failure($"Failed to create virtual account", StatusCodes.Status400BadRequest);
 
-                            virtualAccount.IsUsed = true;
                             return ApiResponse<VirtualAccountResponseModel>.Success(createResponse, "Virtual account created successfully.");
                         }
                         return ApiResponse<VirtualAccountResponseModel>.Failure($"Failed to retrieve virtual account", StatusCodes.Status400BadRequest);
                     }
 
-                    //Continue from here to update the virtual account details in the database
-                   // virtualAccount.AccountName = response.data.AccountName;
+                    
                     virtualAccount.AccountNumber = response.data.AccountNumber;
                     //virtualAccount.AccountType = response.data.AccountType;
-                    virtualAccount.ResponseMessage = response.Message;
+                    virtualAccount.ResponseMessage = response.data.Message;
                     virtualAccount.ResponseCode = response.data.ResponseCode;
                     virtualAccount.IsSuccessful = response.data.IsSuccessful;
                     virtualAccount.Status = "Active";
                     virtualAccount.IsUsed = true;
+                    virtualAccount.ShouldCreate = false;
                     virtualAccount.Time = DateTime.UtcNow;
 
                     await context.SaveChangesAsync();
@@ -97,7 +123,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
         }
 
         public async Task<VirtualAccountResponseModel> CreateVirtualAccount(string createUrl, BankDetails bank,
-            string accountId, string merchantId, string accountName, string accountType, VirtualAccountEntity virtualAccount)
+            string accountId, string merchantId, string accountName, string accountType, VirtualAccountEntity virtualAccount, Dictionary<string,string> header)
         {
             try
             {
@@ -112,28 +138,21 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                     AccountType = accountType
                 };
 
-                var response = await httpClientService.SendAsync<object, CreateAccountResponseDto>(HttpMethod.Post, url, payload);
+                var response = await httpClientService.SendAsync<object, CreateAccountResponseDto>(HttpMethod.Post, url, payload, header);
                 if (response == null || !response.IsSuccess)
                 {
                     return null;
                 }
 
-                var newVirtualAccount = new VirtualAccountEntity
-                {
-                    BankCode = bank.BankCode,
-                    TerminalId = response.data.AccountId,
-                    MerchantId = response.data.MerchantReference,
-                    AccountNumber = response.data.AccountNumber,
-                    AccountName = response.data.AccountName,
-                    Status = response.data.Status,
-                    BankName = bank.BankName,
-                    IsSuccessful = response.data.IsSuccessful,
-                    ResponseCode = response.data.ResponseCode,
-                    ResponseMessage = response.data.ResponseMessage,
-                    AccountType = response.data.AccountType
-                };
-
-                context.VirtualAccounts.Add(newVirtualAccount);
+                virtualAccount.AccountNumber = response.data.AccountNumber;
+                virtualAccount.ResponseMessage = response.data.ResponseMessage;
+                virtualAccount.ResponseCode = response.data.ResponseCode;
+                virtualAccount.IsSuccessful = response.data.IsSuccessful;
+                virtualAccount.Status = "Active";
+                virtualAccount.IsUsed = true;
+                virtualAccount.ShouldCreate = false;
+                virtualAccount.Time = DateTime.UtcNow;
+               
                 await context.SaveChangesAsync();
 
                 var responseModel = virtualAccount.VirtualAccountResponse();

@@ -36,10 +36,6 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             }
 
             var response = await _httpClient.SendAsync(request);
-            //if (!response.IsSuccessStatusCode)
-            //{
-            //    return default;
-            //}
 
             var strResponse = await response.Content.ReadAsStringAsync();
             if (string.IsNullOrWhiteSpace(strResponse))

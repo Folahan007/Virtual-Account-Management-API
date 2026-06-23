@@ -10,6 +10,7 @@
         public const string Zenith = "2FDL";
         public const string Peter = "2F0L";
         public const string Fadipe = "2FAD";
+        public const string Bearer = "Bearer";
 
         public const string DefaultAccountName = "Virtual Account";
 
