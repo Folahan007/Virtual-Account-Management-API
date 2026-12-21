@@ -3,7 +3,7 @@ using Virtual_Account_Management_API.VirtualAccount.Application.Models.RequestMo
 
 namespace Virtual_Account_Management_API.VirtualAccount.Application.Validators
 {
-    public class VirtualAccountRequestValidator : AbstractValidator<VirtualAccountRequestModel>
+    public class VirtualAccountRequestValidator : AbstractValidator<MerchantAccountRequestModel>
     {
         public VirtualAccountRequestValidator()
         {

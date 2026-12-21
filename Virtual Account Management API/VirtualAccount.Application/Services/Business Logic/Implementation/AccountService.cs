@@ -19,36 +19,17 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             this.spiderService = spiderService;
         }
 
-        public async Task<ApiResponse<VirtualAccountResponseModel>> GetVirtualAccountDetails(VirtualAccountRequestModel request)
+        public async Task<ApiResponse<MerchantAccountResponseModel>> GetMerchantAccountDetails(MerchantAccountRequestModel request)
         {            
             var bankName = BankHelpers.GetBankName(request.BankCode);
             if (string.IsNullOrEmpty(bankName))
             {
-                return ApiResponse<VirtualAccountResponseModel>.Failure($"Bank with code {request.BankCode} is not supported.");
+                return ApiResponse<MerchantAccountResponseModel>.Failure($"Bank with code {request.BankCode} is not supported.");
             }
-
-            switch(bankName)
-            {
-                case "Access":
-                {
-                    return null;
-                }
-                case "GTB":
-                {
-                    return null;
-                }
-
-                case "Web":
-                {
-                    return await spiderService.GetVirtualAccountDetails(request);
-                }
-                default:
-                    return ApiResponse<VirtualAccountResponseModel>.Failure($"Bank with code {request.BankCode} is not supported.");
-            }
-
+            return null;
         }
 
-        public Task<object> GetAccounts(VirtualAccountEntity request)
+        public Task<object> GetAccounts()
         {
             throw new NotImplementedException();
 

@@ -38,14 +38,14 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 
         }
 
-        public async Task<ApiResponse<VirtualAccountResponseModel>> GetVirtualAccountDetails(VirtualAccountRequestModel request)
+        public async Task<ApiResponse<MerchantAccountResponseModel>> GetVirtualAccountDetails(MerchantAccountRequestModel request)
         {
             try
             {
                 var virtualAccount = await context.VirtualAccounts.FirstOrDefaultAsync(x => x.BankCode == request.BankCode && x.TerminalId == request.TerminalId && x.MerchantId == request.MerchantId);
                 if (virtualAccount == null)
                 {
-                    return ApiResponse<VirtualAccountResponseModel>.Failure($"Virtual account details for Bank Code: {request.BankCode} not found.", StatusCodes.Status404NotFound);
+                    return ApiResponse<MerchantAccountResponseModel>.Failure($"Virtual account details for Bank Code: {request.BankCode} not found.", StatusCodes.Status404NotFound);
                 }
 
                 if (!virtualAccount.IsUsed)
@@ -53,7 +53,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                     var bank = context.BankDetails.Include(x => x.BankEndPoints).FirstOrDefault(x => x.BankCode == request.BankCode);
                     if (bank == null)
                     {
-                        return ApiResponse<VirtualAccountResponseModel>.Failure($"Bank details for Bank Code: {request.BankCode} not found.", StatusCodes.Status404NotFound);
+                        return ApiResponse<MerchantAccountResponseModel>.Failure($"Bank details for Bank Code: {request.BankCode} not found.", StatusCodes.Status404NotFound);
                     }
 
                     var url = bank?.BankEndPoints.FirstOrDefault(x => x.Type == "BaseUrl")?.EndPoint;
@@ -88,11 +88,11 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                             var createResponse = await CreateVirtualAccount(url, bank,
                                 request.TerminalId, request.MerchantId, virtualAccount.AccountName, virtualAccount.AccountType, virtualAccount, headers);
                             if (createResponse == null)
-                                return ApiResponse<VirtualAccountResponseModel>.Failure($"Failed to create virtual account", StatusCodes.Status400BadRequest);
+                                return ApiResponse<MerchantAccountResponseModel>.Failure($"Failed to create virtual account", StatusCodes.Status400BadRequest);
 
-                            return ApiResponse<VirtualAccountResponseModel>.Success(createResponse, "Virtual account created successfully.");
+                            return ApiResponse<MerchantAccountResponseModel>.Success(createResponse, "Virtual account created successfully.");
                         }
-                        return ApiResponse<VirtualAccountResponseModel>.Failure($"Failed to retrieve virtual account", StatusCodes.Status400BadRequest);
+                        return ApiResponse<MerchantAccountResponseModel>.Failure($"Failed to retrieve virtual account", StatusCodes.Status400BadRequest);
                     }
 
                     
@@ -111,19 +111,19 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 
                 var responseModel = virtualAccount.VirtualAccountResponse();
 
-                return ApiResponse<VirtualAccountResponseModel>.Success(responseModel, "Virtual account details retrieved successfully.");
+                return ApiResponse<MerchantAccountResponseModel>.Success(responseModel, "Virtual account details retrieved successfully.");
 
 
             }
             catch (Exception ex)
             {
                 //logger.LogError(ex, "Error retrieving virtual account details for Fadipe.");
-                return ApiResponse<VirtualAccountResponseModel>.Failure("An error occurred while retrieving virtual account details. Please try again later.");
+                return ApiResponse<MerchantAccountResponseModel>.Failure("An error occurred while retrieving virtual account details. Please try again later.");
             }
         }
 
-        public async Task<VirtualAccountResponseModel> CreateVirtualAccount(string createUrl, BankDetails bank,
-            string accountId, string merchantId, string accountName, string accountType, VirtualAccountEntity virtualAccount, Dictionary<string,string> header)
+        public async Task<MerchantAccountResponseModel> CreateVirtualAccount(string createUrl, BankDetails bank,
+            string accountId, string merchantId, string accountName, string accountType, MerchantAccountEntity virtualAccount, Dictionary<string,string> header)
         {
             try
             {

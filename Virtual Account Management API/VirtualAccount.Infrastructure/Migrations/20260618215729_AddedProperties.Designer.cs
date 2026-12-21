@@ -140,7 +140,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Migration
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Virtual_Account_Management_API.VirtualAccount.Domain.Entities.VirtualAccountEntity", b =>
+            modelBuilder.Entity("Virtual_Account_Management_API.VirtualAccount.Domain.Entities.MerchantAccountEntity", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()

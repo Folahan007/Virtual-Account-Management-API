@@ -6,7 +6,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 {
     public interface IAccountService : IVirtualAccountService
     {
-        public Task<object> GetAccounts(VirtualAccountEntity request);
+        public Task<object> GetAccounts();
         Task<object> GetTransaction();
         Task<object> GetTransactions();
 

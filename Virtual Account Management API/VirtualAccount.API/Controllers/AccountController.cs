@@ -18,16 +18,16 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         }
 
         [HttpPost("virtual-account")]
-        public async Task<IActionResult> GetAccount(VirtualAccountRequestModel request)
+        public async Task<IActionResult> GetAccount(MerchantAccountRequestModel request)
         {
-            var result = await accountService.GetVirtualAccountDetails(request);
+            var result = await accountService.GetMerchantAccountDetails(request);
             return Response(result);
         }
 
         [HttpPost("accounts")]
-        public async Task<IActionResult> GetAccounts(VirtualAccountEntity request)
+        public async Task<IActionResult> GetAccounts(MerchantAccountEntity request)
         {
-            var result = await accountService.GetAccounts(request);
+            var result = await accountService.GetAccounts();
             return Ok(result);
         }
 

@@ -1,6 +1,6 @@
 ﻿namespace Virtual_Account_Management_API.VirtualAccount.Application.Models.ResponseModels
 {
-    public class CreateVirtualAccountResponseModel
+    public class CreateMerchantAccountResponseModel
     {
         public string BankCode { get; set; }
         public string TerminalId { get; set; }
