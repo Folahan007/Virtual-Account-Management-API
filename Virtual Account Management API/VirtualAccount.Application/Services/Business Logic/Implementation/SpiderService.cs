@@ -23,12 +23,12 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             this.httpClientService = httpClientService;
         }
 
-        public async Task<string> Login(string baseUrl)
+        public async Task<string> Login(string baseUrl, BankDetails bank)
         {
             var payload = new
             {
-                Username = "peterparker@twiwf.com", // use bank.client
-                Password = "Temp@1234"
+                Username = bank.ClientId,
+                Password = bank.Secret
             };
 
             var url = $"{baseUrl}/api/Auth/login";
@@ -63,7 +63,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                         throw new InvalidOperationException("BaseUrl endpoint not configured.");
                     }
 
-                    var token = await Login(url);
+                    var token = await Login(url, bank);
                     if (string.IsNullOrEmpty(token))
                     {
                         throw new InvalidOperationException("Authentication failed, no token returned");
