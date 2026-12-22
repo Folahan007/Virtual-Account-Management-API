@@ -5,5 +5,7 @@
         public string BankCode { get; set; }
         public string TerminalId { get; set; }
         public string MerchantId { get; set; }
+        public string? MerchantName { get; set;}
+
     }
 }

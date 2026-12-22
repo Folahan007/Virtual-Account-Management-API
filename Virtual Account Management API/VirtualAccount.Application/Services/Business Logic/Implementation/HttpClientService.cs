@@ -1,4 +1,6 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
+using Virtual_Account_Management_API.VirtualAccount.Application.Enums;
 using Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Interfaces;
 using static Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Implementation.HttpClientService;
 
@@ -13,45 +15,64 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
             _httpClient = httpClient;
         }
 
-        public async Task<TResponse?> SendAsync<TRequest, TResponse>(HttpMethod method,
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+        public async Task<TResponse?> SendAsync<TRequest, TResponse>(
+        HttpMethod method,
         string url,
         TRequest? body = default,
-        Dictionary<string, string>? headers = null)
+        Dictionary<string, string>? headers = null,
+        PayloadFormat format = PayloadFormat.Json)
+        
         {
-            var request = new HttpRequestMessage(method, url);
+            using var request = new HttpRequestMessage(method, url);
 
             if (body is not null)
             {
-                request.Content = JsonContent.Create(body);
+                request.Content = format switch
+                {
+                    PayloadFormat.Json => CreateJsonContent(body),
+                    PayloadFormat.PlainText => CreatePlainTextContent(body),
+                    _ => throw new ArgumentOutOfRangeException(nameof(format))
+                };
             }
 
             if (headers is not null)
             {
                 foreach (var header in headers)
                 {
-                    request.Headers.TryAddWithoutValidation(
-                        header.Key,
-                        header.Value);
+                    if (!request.Headers.TryAddWithoutValidation(
+                            header.Key, header.Value))
+                    {
+                        request.Content?.Headers.TryAddWithoutValidation(
+                            header.Key, header.Value);
+                    }
                 }
             }
 
-            var response = await _httpClient.SendAsync(request);
+            using var response = await _httpClient.SendAsync(request);
 
-            var strResponse = await response.Content.ReadAsStringAsync();
-            if (string.IsNullOrWhiteSpace(strResponse))
-            {
+            var responseContent = await response.Content.ReadAsStringAsync();
+
+            if (string.IsNullOrWhiteSpace(responseContent))
                 return default;
-            }
 
-           // response.EnsureSuccessStatusCode(); not needed really
+            return JsonSerializer.Deserialize<TResponse>( responseContent,JsonOptions);
+        }
 
-           var options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true
-            };
+        private static HttpContent CreatePlainTextContent(object payload)
+        {
+            return new StringContent(
+                payload.ToString()!,
+                Encoding.UTF8,
+                "text/plain");
+        }
 
-            return JsonSerializer.Deserialize<TResponse>(strResponse, options);
-
+        private static HttpContent CreateJsonContent(object payload)
+        {
+            return JsonContent.Create(payload);
         }
     }
 }

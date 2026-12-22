@@ -11,7 +11,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Infrastructure.Configura
             services.AddHttpClient();
 
             services.AddScoped<IHttpClientService,HttpClientService>();
-            services.AddScoped<SpiderManService>();
+            services.AddScoped<ISpiderService, SpiderService>();
             //services.AddScoped<ILogger>();
 
             return services;

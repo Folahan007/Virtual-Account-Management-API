@@ -17,7 +17,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
             this.accountService = accountService;
         }
 
-        [HttpPost("virtual-account")]
+        [HttpPost("merchant-account")]
         public async Task<IActionResult> GetAccount(MerchantAccountRequestModel request)
         {
             var result = await accountService.GetMerchantAccountDetails(request);
@@ -25,9 +25,9 @@ namespace Virtual_Account_Management_API.VirtualAccount.API.Controllers
         }
 
         [HttpPost("accounts")]
-        public async Task<IActionResult> GetAccounts(MerchantAccountEntity request)
+        public async Task<IActionResult> GetAccounts(MerchantAccountsRequestModel request)
         {
-            var result = await accountService.GetAccounts();
+            var result = await accountService.GetAccounts(request);
             return Ok(result);
         }
 

@@ -21,8 +21,9 @@ namespace Virtual_Account_Management_API.VirtualAccount.Domain.Entities
         public bool? IsSuccessful { get; set; }
         public bool IsUsed { get; set; }
         public bool ShouldCreate { get; set; } = true;
+        public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 
-        public MerchantAccountResponseModel VirtualAccountResponse()
+        public MerchantAccountResponseModel ToMerchantAccountResponse()
         {
             return new MerchantAccountResponseModel
             {
@@ -35,23 +36,6 @@ namespace Virtual_Account_Management_API.VirtualAccount.Domain.Entities
                 MerchantId = MerchantId,
                 TerminalId = TerminalId,
                 AccountStatus = Status,
-                IsSuccessful = true,
-            };
-        }
-
-        public CreateMerchantAccountResponseModel CreateVirtualAccountResponse()
-        {
-            return new CreateMerchantAccountResponseModel
-            {
-                AccountName = AccountName,
-                BankCode = BankCode,
-                AccountNumber = AccountNumber,
-                ResponseCode = "00",
-                AccountType = AccountType,
-                ResponseMessage = ResponseMessage,
-                MerchantId = MerchantId,
-                TerminalId = TerminalId,
-                Status = Status,
                 IsSuccessful = true,
             };
         }

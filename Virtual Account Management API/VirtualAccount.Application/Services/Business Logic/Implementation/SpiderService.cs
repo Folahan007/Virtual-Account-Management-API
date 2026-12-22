@@ -12,12 +12,12 @@ using Virtual_Account_Management_API.VirtualAccount.Domain.Entities;
 
 namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Business_Logic.Bank_Services
 {
-    public class SpiderManService
+    public class SpiderService : ISpiderService
     {
         private readonly AppDbContext context;
         private readonly IHttpClientService httpClientService;
 
-        public SpiderManService(AppDbContext context, IHttpClientService httpClientService)
+        public SpiderService(AppDbContext context, IHttpClientService httpClientService)
         {
             this.context = context;
             this.httpClientService = httpClientService;
@@ -27,7 +27,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
         {
             var payload = new
             {
-                Username = "peterparker@twiwf.com",
+                Username = "peterparker@twiwf.com", // use bank.client
                 Password = "Temp@1234"
             };
 
@@ -38,11 +38,11 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
 
         }
 
-        public async Task<ApiResponse<MerchantAccountResponseModel>> GetVirtualAccountDetails(MerchantAccountRequestModel request)
+        public async Task<ApiResponse<MerchantAccountResponseModel>> GetMerchantAccountDetails(MerchantAccountRequestModel request)
         {
             try
             {
-                var virtualAccount = await context.VirtualAccounts.FirstOrDefaultAsync(x => x.BankCode == request.BankCode && x.TerminalId == request.TerminalId && x.MerchantId == request.MerchantId);
+                var virtualAccount = await context.MerchantAccounts.FirstOrDefaultAsync(x => x.BankCode == request.BankCode && x.TerminalId == request.TerminalId && x.MerchantId == request.MerchantId);
                 if (virtualAccount == null)
                 {
                     return ApiResponse<MerchantAccountResponseModel>.Failure($"Virtual account details for Bank Code: {request.BankCode} not found.", StatusCodes.Status404NotFound);
@@ -109,7 +109,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                     await context.SaveChangesAsync();
                 }
 
-                var responseModel = virtualAccount.VirtualAccountResponse();
+                var responseModel = virtualAccount.ToMerchantAccountResponse();
 
                 return ApiResponse<MerchantAccountResponseModel>.Success(responseModel, "Virtual account details retrieved successfully.");
 
@@ -155,7 +155,7 @@ namespace Virtual_Account_Management_API.VirtualAccount.Application.Services.Bus
                
                 await context.SaveChangesAsync();
 
-                var responseModel = virtualAccount.VirtualAccountResponse();
+                var responseModel = virtualAccount.ToMerchantAccountResponse();
                 return responseModel;
             }
 
